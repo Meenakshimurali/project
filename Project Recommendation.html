@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)file:///C:/Users/MEENAKSHI/Desktop/recommen.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project Recommendation</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1320;--accent:#06b6d4;--muted:#9aa6b2}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; margin:0; background:linear-gradient(180deg,#071022 0%, #07172a 100%); color:#e6eef6}
+    .container{max-width:1100px;margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:22px}
+    .card{background:rgba(255,255,255,0.03);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    select,input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .full{grid-column:1 / -1}
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+    .results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+    .project{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:10px}
+    .meta{display:flex;gap:8px;align-items:center;margin-top:10px}
+    .pill{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:999px;font-size:12px}
+    .score{margin-left:auto;font-weight:700}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    @media (max-width:900px){form{grid-template-columns:1fr} .results{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="card" style="padding:12px 14px;display:flex;gap:12px;align-items:center">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden=""><path d="M12 2L2 7l10 5 10-5-10-5z" fill="#06b6d4" opacity="0.15"></path><path d="M12 13l-10-5v6a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5v-6l-10 5z" stroke="#06b6d4" stroke-width="1.2" stroke-linejoin="round"></path></svg>
+        <div>
+          <h1>Project Recommendation System — Demo</h1>
+          <div class="small">Enter your experience, skills and interests — click <strong>Get Recommendations</strong></div>
+        </div>
+      </div>
+    </header>
+
+    <section style="margin-top:18px" class="card">
+      <form id="profileForm">
+        <div>
+          <label for="level">Experience Level</label>
+          <select id="level">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate" selected="">Intermediate</option>
+            <option value="Expert">Expert</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="interest">Interest Area</label>
+          <select id="interest">
+            <option value="Web">Web Development</option>
+            <option value="Mobile">Mobile Apps</option>
+            <option value="AI">AI / Machine Learning</option>
+            <option value="IoT">IoT</option>
+            <option value="Cybersecurity">Cybersecurity</option>
+            <option value="Data">Data Science</option>
+            <option value="Healthcare">Healthcare</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label for="skills">Skills (comma separated)</label>
+          <input id="skills" placeholder="e.g. Python, Machine Learning, Flask">
+        </div>
+
+        <div>
+          <label for="count">Number of recommendations to show</label>
+          <select id="count">
+            <option value="5">5</option>
+            <option value="10" selected="">10</option>
+            <option value="15">15</option>
+          </select>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1">
+            <label for="boostLevel">Match level boost</label>
+            <select id="boostLevel">
+              <option value="true" selected="">Boost projects matching exact level</option>
+              <option value="false">Don't boost</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:end">
+            <button type="submit" class="btn">Get Recommendations</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="info" style="margin-top:12px;color:var(--muted)"></div>
+
+      <div id="resultsArea" style="margin-top:16px">
+        <div id="summary" class="small">No recommendations yet — submit your profile above.</div>
+        <div id="results" class="results"></div>
+      </div>
+
+      <footer>
+        This is a client-side demo. The matching uses a lightweight TF / cosine-similarity approach and a level-boost to prefer projects that match the user's experience level.
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    // Sample dataset of projects. Add or edit as needed.
+    const PROJECTS = [
+      {title:'Disease Prediction using ML', desc:'Predict diseases from patient features using classic ML classifiers.', skills:['python','machine learning','pandas'], difficulty:'Intermediate', rating:4.8},
+      {title:'Covid-19 Chest X-Ray Classification', desc:'Classify X-Ray images using CNNs to detect COVID-19.', skills:['python','deep learning','cnn'], difficulty:'Intermediate', rating:4.7},
+      {title:'Medical Chatbot', desc:'A healthcare chatbot to answer basic medical queries and triage users.', skills:['nlp','python','dialogflow'], difficulty:'Beginner', rating:4.5},
+      {title:'Fake News Detection', desc:'Detect fake news using NLP and fact-checking features.', skills:['nlp','python','ml'], difficulty:'Beginner', rating:4.7},
+      {title:'Movie Recommendation System', desc:'A recommender using collaborative and content-based filtering.', skills:['python','ml','cosine similarity'], difficulty:'Intermediate', rating:4.6},
+      {title:'Smart Parking System', desc:'IoT-based parking availability detection and alert system.', skills:['arduino','iot','sensors'], difficulty:'Beginner', rating:4.5},
+      {title:'Student Performance Prediction', desc:'Predict student scores and suggest improvements using regression.', skills:['python','data analysis','ml'], difficulty:'Intermediate', rating:4.5},
+      {title:'Chatbot for College', desc:'AI chatbot to answer college-related queries and forms automation.', skills:['nlp','python','rasa'], difficulty:'Beginner', rating:4.4},
+      {title:'Crop Recommendation System', desc:'Suggest crops using soil and weather features with ML.', skills:['python','ml','data'], difficulty:'Intermediate', rating:4.4},
+      {title:'Cyber Attack Detection', desc:'Detect intrusions using network data and classification models.', skills:['cybersecurity','ml','networking'], difficulty:'Expert', rating:4.3},
+      {title:'Car Price Prediction', desc:'Predict used car prices using regression models and features.', skills:['python','ml','scikit-learn'], difficulty:'Intermediate', rating:4.2},
+      {title:'Heart Disease Prediction', desc:'Predict heart disease risk using clinical features.', skills:['python','ml','data'], difficulty:'Intermediate', rating:4.2},
+      {title:'E-commerce Chatbot', desc:'Assist customers and recommend products in e-commerce flows.', skills:['nlp','nodejs','chatbot'], difficulty:'Beginner', rating:4.1},
+      {title:'Traffic Sign Recognition', desc:'Recognize traffic signs using computer vision models.', skills:['deep learning','cnn','python'], difficulty:'Intermediate', rating:4.3},
+      {title:'Sentiment Analysis Dashboard', desc:'Analyze social media sentiment with visual dashboards.', skills:['nlp','python','dash'], difficulty:'Beginner', rating:4.0},
+      {title:'Personal Finance Tracker', desc:'Web app to track expenses and suggest budgets.', skills:['web','javascript','react'], difficulty:'Beginner', rating:4.1},
+      {title:'Smart Home Automation', desc:'Control home devices and automation using IoT.', skills:['iot','raspberry pi','sensors'], difficulty:'Intermediate', rating:4.0},
+      {title:'Attendance System using Face Recognition', desc:'Use face recognition to mark attendance in classrooms.', skills:['cv','python','deep learning'], difficulty:'Intermediate', rating:4.3},
+      {title:'Document Scanner App', desc:'Mobile app to scan documents and extract text (OCR).', skills:['mobile','flutter','ocr'], difficulty:'Beginner', rating:4.0},
+      {title:'Recommendation Engine for Retail', desc:'Hybrid recommender to suggest products for retail users.', skills:['ml','recommendation','python'], difficulty:'Expert', rating:4.6}
+    ];
+
+    // Helper: normalize text
+    function tokenize(s){
+      return String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+    }
+
+    // Build features string for each project
+    PROJECTS.forEach(p=>{
+      p.featureText = [p.title,p.desc,p.skills.join(' '),p.difficulty].join(' ');
+    });
+
+    // Create vocabulary from projects (simple)
+    function buildVocab(items){
+      const vocab = {};
+      let idx=0;
+      items.forEach(t=>{
+        tokenize(t).forEach(w=>{ if(!(w in vocab)){ vocab[w]=idx++; } });
+      });
+      return vocab;
+    }
+
+    function toVector(text,vocab){
+      const vec = new Array(Object.keys(vocab).length).fill(0);
+      tokenize(text).forEach(w=>{ if(w in vocab) vec[vocab[w]] += 1; });
+      return vec;
+    }
+
+    function dot(a,b){ let s=0; for(let i=0;i<a.length;i++) s+=a[i]*b[i]; return s; }
+    function norm(a){ return Math.sqrt(a.reduce((s,x)=>s+x*x,0)); }
+
+    function cosine(a,b){ const nd = norm(a)*norm(b); return nd===0?0:dot(a,b)/nd; }
+
+    // Core matching function
+    function getRecommendations(userProfile, count=10, boostLevel=true){
+      // Build vocabulary from all project texts + user
+      const allTexts = PROJECTS.map(p=>p.featureText).concat([userProfile.join(' ')]);
+      const vocab = buildVocab(allTexts);
+
+      const userVec = toVector(userProfile.join(' '), vocab);
+
+      const scored = PROJECTS.map(p=>{
+        const pv = toVector(p.featureText, vocab);
+        let score = cosine(userVec, pv); // base similarity
+        // boost if user's skill keywords appear in required skills (extra)
+        const userSkills = userProfile[1].map(s=>s.toLowerCase().trim());
+        const skillMatches = p.skills.reduce((c,sk)=> c + (userSkills.includes(sk.toLowerCase())?1:0), 0);
+        if(skillMatches>0) score += 0.06 * skillMatches; // small bonus per skill match
+
+        // if level matches, optionally boost
+        if(boostLevel && userProfile[0] && p.difficulty.toLowerCase() === userProfile[0].toLowerCase()){
+          score += 0.10; // level boost
+        }
+
+        // clamp
+        if(score>1) score = 1;
+        return {...p,score};
+      });
+
+      scored.sort((a,b)=>b.score - a.score || b.rating - a.rating);
+      return scored.slice(0,count).map((p,idx)=>({rank:idx+1, title:p.title, desc:p.desc, difficulty:p.difficulty, rating:p.rating, score:p.score}));
+    }
+
+    // UI handlers
+    const form = document.getElementById('profileForm');
+    const resultsEl = document.getElementById('results');
+    const summaryEl = document.getElementById('summary');
+    const infoEl = document.getElementById('info');
+
+    function renderResults(items){
+      resultsEl.innerHTML = '';
+      if(items.length===0) { summaryEl.textContent='No recommendations found.'; return; }
+      summaryEl.textContent = `Showing top ${items.length} recommended projects`;
+      items.forEach(p=>{
+        const div = document.createElement('div'); div.className='project';
+        div.innerHTML = `
+          <div style="display:flex;gap:10px;align-items:start">
+            <div style="font-weight:700">${p.rank}. ${p.title}</div>
+            <div class="score">${(p.score*100).toFixed(1)}%</div>
+          </div>
+          <div class="small" style="margin-top:6px">${p.desc}</div>
+          <div class="meta">
+            <div class="pill">Difficulty: ${p.difficulty}</div>
+            <div class="pill">Rating: ⭐ ${p.rating}</div>
+            <div class="pill">Match Score: ${(p.score*100).toFixed(1)}%</div>
+          </div>
+        `;
+        resultsEl.appendChild(div);
+      });
+    }
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const level = document.getElementById('level').value;
+      const interest = document.getElementById('interest').value;
+      const skills = document.getElementById('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const count = parseInt(document.getElementById('count').value,10);
+      const boostLevel = document.getElementById('boostLevel').value === 'true';
+
+      if(skills.length===0){ infoEl.textContent = 'Please enter at least one skill (comma separated).'; return; } else { infoEl.textContent=''; }
+
+      // User profile as [level, skills array, interest]
+      const user = [level, skills, interest];
+      const recs = getRecommendations(user, count, boostLevel);
+      renderResults(recs);
+
+    });
+
+    // Demo: auto-run with sample input
+    document.getElementById('skills').value = 'Python, Machine Learning';
+    // optionally auto-submit
+    // form.dispatchEvent(new Event('submit'));
+  </script>
+
+</body></html>
